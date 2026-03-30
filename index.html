@@ -1,888 +1,1525 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FeedbackPro - Restaurant Feedback & Analytics Platform</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FeedbackPro — Restaurant Intelligence Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
     :root {
-      --primary: #1f6feb;
-      --primary-dark: #0d4cbd;
-      --secondary: #10b981;
-      --danger: #ef4444;
-      --warning: #f59e0b;
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --text: #1e293b;
-      --text-light: #64748b;
-      --border: #e2e8f0;
-      --shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
-      --shadow-lg: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+      --gold:    #c9a84c;
+      --gold-lt: #e8c96d;
+      --gold-dk: #8a6a1e;
+      --ink:     #0e0d0b;
+      --ink-2:   #1a1917;
+      --ink-3:   #252320;
+      --smoke:   #2e2c28;
+      --ash:     #6b6860;
+      --mist:    #a09d98;
+      --cream:   #f5f0e8;
+      --white:   #fdfcfa;
+      --red:     #d94f3d;
+      --green:   #3dab74;
+
+      --font-display: 'Playfair Display', Georgia, serif;
+      --font-body:    'DM Sans', sans-serif;
+
+      --r-sm:  6px;
+      --r-md:  12px;
+      --r-lg:  20px;
+      --r-xl:  32px;
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
     }
-    
+
+    html { scroll-behavior: smooth; }
+
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
+      font-family: var(--font-body);
+      background: var(--ink);
+      color: var(--cream);
+      overflow-x: hidden;
+      line-height: 1.65;
+      cursor: default;
     }
-    
-    /* Navigation */
-    nav {
-      background: var(--card);
-      box-shadow: var(--shadow);
-      position: sticky;
-      top: 0;
-      z-index: 100;
+
+    /* ─── NOISE OVERLAY ────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.025;
+      pointer-events: none;
+      z-index: 9000;
     }
-    
-    .nav-container {
-      max-width: 1200px;
-      margin: 0 auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 1rem 2rem;
-    }
-    
-    .logo {
-      font-size: 1.5rem;
-      font-weight: 700;
-      color: var(--primary);
-      display: flex;
+
+    /* ─── TYPOGRAPHY ───────────────────────────────── */
+    h1,h2,h3 { font-family: var(--font-display); line-height: 1.15; }
+    h1 { font-size: clamp(2.8rem, 7vw, 5.5rem); font-weight: 800; }
+    h2 { font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 600; }
+    h3 { font-size: 1.35rem; font-weight: 600; }
+
+    /* ─── SCROLLBAR ────────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--ink-2); }
+    ::-webkit-scrollbar-thumb { background: var(--gold-dk); border-radius: 3px; }
+
+    /* ─── BUTTON ───────────────────────────────────── */
+    .btn {
+      font-family: var(--font-body);
+      font-size: 0.88rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: none;
+      border-radius: var(--r-sm);
+      padding: 0.85rem 2rem;
+      cursor: pointer;
+      transition: all 0.3s var(--ease-out);
+      text-decoration: none;
+      display: inline-flex;
       align-items: center;
       gap: 0.5rem;
     }
-    
+    .btn-gold {
+      background: var(--gold);
+      color: var(--ink);
+    }
+    .btn-gold:hover {
+      background: var(--gold-lt);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 40px rgba(201,168,76,0.35);
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--cream);
+      border: 1.5px solid rgba(245,240,232,0.3);
+    }
+    .btn-outline:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    /* ─── NAV ──────────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 500;
+      transition: all 0.4s;
+    }
+    nav.scrolled {
+      background: rgba(14,13,11,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(201,168,76,0.15);
+    }
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1.4rem 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo {
+      font-family: var(--font-display);
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--gold);
+      letter-spacing: -0.01em;
+    }
+    .logo span { color: var(--cream); font-style: italic; }
     .nav-links {
       display: flex;
-      gap: 2rem;
+      gap: 2.5rem;
       list-style: none;
     }
-    
     .nav-links a {
-      text-decoration: none;
-      color: var(--text);
+      font-size: 0.82rem;
       font-weight: 500;
-      transition: color 0.3s;
-    }
-    
-    .nav-links a:hover {
-      color: var(--primary);
-    }
-    
-    .btn {
-      padding: 0.75rem 1.5rem;
-      border: none;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.3s;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--mist);
       text-decoration: none;
-      display: inline-block;
+      transition: color 0.25s;
     }
-    
-    .btn-primary {
-      background: var(--primary);
-      color: white;
-    }
-    
-    .btn-primary:hover {
-      background: var(--primary-dark);
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-lg);
-    }
-    
-    .btn-secondary {
-      background: transparent;
-      color: var(--primary);
-      border: 2px solid var(--primary);
-    }
-    
-    .btn-secondary:hover {
-      background: var(--primary);
-      color: white;
-    }
-    
-    /* Hero Section */
+    .nav-links a:hover { color: var(--gold); }
+
+    /* ─── HERO ─────────────────────────────────────── */
     .hero {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      color: white;
-      padding: 6rem 2rem;
-      text-align: center;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 0 2.5rem 6rem;
+      position: relative;
+      overflow: hidden;
     }
-    
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 70% 40%, rgba(201,168,76,0.14) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 60% at 20% 70%, rgba(201,168,76,0.07) 0%, transparent 60%),
+        linear-gradient(160deg, #141210 0%, #0e0d0b 60%, #1a1610 100%);
+      z-index: 0;
+    }
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(201,168,76,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(201,168,76,0.05) 1px, transparent 1px);
+      background-size: 80px 80px;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, black 20%, transparent 80%);
+      z-index: 0;
+    }
     .hero-content {
-      max-width: 800px;
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
       margin: 0 auto;
+      width: 100%;
     }
-    
-    .hero h1 {
-      font-size: 3.5rem;
+    .hero-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
       margin-bottom: 1.5rem;
-      line-height: 1.2;
-      animation: fadeInUp 0.8s ease-out;
+      opacity: 0;
+      animation: rise 0.8s var(--ease-out) 0.1s forwards;
     }
-    
-    .hero p {
-      font-size: 1.25rem;
-      margin-bottom: 2rem;
-      opacity: 0.95;
-      animation: fadeInUp 0.8s ease-out 0.2s backwards;
+    .hero h1 {
+      max-width: 820px;
+      margin-bottom: 1.8rem;
+      opacity: 0;
+      animation: rise 0.9s var(--ease-out) 0.25s forwards;
     }
-    
-    .hero-buttons {
+    .hero h1 em { font-style: italic; color: var(--gold); }
+    .hero-sub {
+      font-size: 1.1rem;
+      font-weight: 300;
+      color: var(--mist);
+      max-width: 500px;
+      margin-bottom: 2.8rem;
+      opacity: 0;
+      animation: rise 0.9s var(--ease-out) 0.4s forwards;
+    }
+    .hero-actions {
       display: flex;
       gap: 1rem;
-      justify-content: center;
-      animation: fadeInUp 0.8s ease-out 0.4s backwards;
+      flex-wrap: wrap;
+      opacity: 0;
+      animation: rise 0.9s var(--ease-out) 0.55s forwards;
     }
-    
-    @keyframes fadeInUp {
-      from {
-        opacity: 0;
-        transform: translateY(30px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+    .hero-scroll {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      opacity: 0;
+      animation: fadeIn 1s ease 1.2s forwards;
     }
-    
-    /* Features Section */
+    .hero-scroll span {
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ash);
+    }
+    .scroll-line {
+      width: 1px;
+      height: 48px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+
+    /* ─── MARQUEE ──────────────────────────────────── */
+    .marquee-wrap {
+      border-top: 1px solid rgba(201,168,76,0.2);
+      border-bottom: 1px solid rgba(201,168,76,0.2);
+      overflow: hidden;
+      padding: 1rem 0;
+      background: var(--ink-2);
+    }
+    .marquee-track {
+      display: flex;
+      gap: 4rem;
+      white-space: nowrap;
+      animation: marquee 28s linear infinite;
+    }
+    .marquee-item {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ash);
+      flex-shrink: 0;
+    }
+    .marquee-item .dot {
+      color: var(--gold);
+      margin-right: 4rem;
+    }
+
+    /* ─── SECTION WRAPPER ──────────────────────────── */
     .section {
-      padding: 5rem 2rem;
+      padding: 7rem 2.5rem;
       max-width: 1200px;
       margin: 0 auto;
     }
-    
-    .section-title {
-      text-align: center;
-      font-size: 2.5rem;
+    .section-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
       margin-bottom: 1rem;
-      color: var(--text);
     }
-    
-    .section-subtitle {
-      text-align: center;
-      font-size: 1.1rem;
-      color: var(--text-light);
-      margin-bottom: 4rem;
-      max-width: 600px;
-      margin-left: auto;
-      margin-right: auto;
+    .section-title { margin-bottom: 1rem; }
+    .section-title em { font-style: italic; color: var(--gold); }
+    .section-sub {
+      font-size: 1rem;
+      color: var(--mist);
+      max-width: 520px;
+      font-weight: 300;
     }
-    
-    .features-grid {
+
+    /* ─── FEATURES ─────────────────────────────────── */
+    .features-layout {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-top: 4rem;
+    }
+    .feat {
+      background: var(--ink-2);
+      border: 1px solid rgba(201,168,76,0.1);
+      border-radius: var(--r-lg);
+      padding: 2.4rem;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.4s var(--ease-out);
+    }
+    .feat::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+    .feat:hover {
+      border-color: rgba(201,168,76,0.3);
+      transform: translateY(-6px);
+      box-shadow: 0 24px 48px rgba(0,0,0,0.4);
+    }
+    .feat:hover::before { opacity: 1; }
+    .feat.wide { grid-column: span 2; }
+    .feat-num {
+      font-family: var(--font-display);
+      font-size: 3.5rem;
+      font-weight: 800;
+      color: rgba(201,168,76,0.12);
+      line-height: 1;
+      margin-bottom: 1.2rem;
+    }
+    .feat-icon {
+      font-size: 1.8rem;
+      margin-bottom: 1.2rem;
+    }
+    .feat h3 { margin-bottom: 0.75rem; color: var(--cream); }
+    .feat p { color: var(--mist); font-size: 0.95rem; line-height: 1.7; font-weight: 300; }
+
+    /* wide card has two-column inner layout */
+    .feat.wide .feat-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      align-items: center;
+    }
+    .feat-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1.2rem;
+    }
+    .tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+      border: 1px solid rgba(201,168,76,0.3);
+      color: var(--gold);
+    }
+
+    /* ─── DEMO SECTION ─────────────────────────────── */
+    .demo-section {
+      background: var(--ink-2);
+      border-top: 1px solid rgba(201,168,76,0.1);
+      border-bottom: 1px solid rgba(201,168,76,0.1);
+      padding: 7rem 2.5rem;
+    }
+    .demo-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 5rem;
+      align-items: center;
+    }
+    .demo-info .section-tag { margin-bottom: 1rem; }
+    .demo-checklist {
+      list-style: none;
+      margin-top: 2rem;
+    }
+    .demo-checklist li {
+      padding: 0.9rem 0;
+      border-bottom: 1px solid rgba(245,240,232,0.07);
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      color: var(--mist);
+      font-size: 0.95rem;
+      font-weight: 300;
+    }
+    .demo-checklist li .ck {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(201,168,76,0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      color: var(--gold);
+      flex-shrink: 0;
+    }
+
+    /* feedback card */
+    .fb-card {
+      background: var(--ink-3);
+      border: 1px solid rgba(201,168,76,0.18);
+      border-radius: var(--r-xl);
+      padding: 2.8rem;
+      position: relative;
+    }
+    .fb-card::before {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: var(--r-xl);
+      background: linear-gradient(135deg, rgba(201,168,76,0.2), transparent, rgba(201,168,76,0.05));
+      z-index: -1;
+    }
+    .fb-card-title {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 600;
+      text-align: center;
+      margin-bottom: 0.4rem;
+      color: var(--cream);
+    }
+    .fb-card-sub {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--ash);
+      margin-bottom: 2rem;
+      font-weight: 300;
+    }
+    .star-row {
+      display: flex;
+      justify-content: center;
+      gap: 0.6rem;
+      margin-bottom: 2rem;
+    }
+    .star-btn {
+      font-size: 2rem;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: rgba(201,168,76,0.2);
+      transition: all 0.2s;
+      line-height: 1;
+    }
+    .star-btn:hover,
+    .star-btn.lit { color: var(--gold); transform: scale(1.25); }
+
+    .fb-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--mist);
+      margin-bottom: 0.75rem;
+    }
+    .fb-chips {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+      margin-bottom: 1.5rem;
+    }
+    .chip {
+      padding: 0.6rem 1rem;
+      border-radius: var(--r-sm);
+      border: 1.5px solid rgba(245,240,232,0.1);
+      background: transparent;
+      color: var(--mist);
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.25s;
+      text-align: center;
+    }
+    .chip:hover, .chip.selected {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(201,168,76,0.08);
+    }
+    .fb-textarea {
+      width: 100%;
+      padding: 0.9rem 1rem;
+      border-radius: var(--r-sm);
+      border: 1.5px solid rgba(245,240,232,0.1);
+      background: rgba(255,255,255,0.03);
+      color: var(--cream);
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      resize: none;
+      margin-bottom: 1.5rem;
+      transition: border-color 0.25s;
+    }
+    .fb-textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+    .fb-textarea::placeholder { color: var(--ash); }
+    .fb-submit {
+      width: 100%;
+      padding: 1rem;
+      border-radius: var(--r-sm);
+      border: none;
+      background: var(--gold);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.3s var(--ease-out);
+    }
+    .fb-submit:hover {
+      background: var(--gold-lt);
+      box-shadow: 0 8px 32px rgba(201,168,76,0.4);
+    }
+
+    /* ─── STATS ────────────────────────────────────── */
+    .stats-band {
+      padding: 6rem 2.5rem;
+    }
+    .stats-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
       gap: 2rem;
     }
-    
-    .feature-card {
-      background: var(--card);
-      padding: 2rem;
-      border-radius: 12px;
-      box-shadow: var(--shadow);
+    .stat {
+      text-align: center;
+      padding: 2.5rem 1.5rem;
+      border-radius: var(--r-lg);
+      background: var(--ink-2);
+      border: 1px solid rgba(201,168,76,0.1);
       transition: all 0.3s;
     }
-    
-    .feature-card:hover {
-      transform: translateY(-8px);
-      box-shadow: var(--shadow-lg);
+    .stat:hover {
+      border-color: rgba(201,168,76,0.3);
+      transform: translateY(-4px);
     }
-    
-    .feature-icon {
-      width: 60px;
-      height: 60px;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      border-radius: 12px;
+    .stat-num {
+      font-family: var(--font-display);
+      font-size: 3.2rem;
+      font-weight: 800;
+      color: var(--gold);
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+    .stat-lbl {
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--mist);
+    }
+
+    /* ─── HOW IT WORKS ─────────────────────────────── */
+    .hiw-section {
+      background: var(--ink-2);
+      padding: 7rem 2.5rem;
+      border-top: 1px solid rgba(201,168,76,0.1);
+      border-bottom: 1px solid rgba(201,168,76,0.1);
+    }
+    .hiw-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .hiw-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+      margin-top: 4rem;
+      position: relative;
+    }
+    .hiw-steps::before {
+      content: '';
+      position: absolute;
+      top: 3rem;
+      left: 12.5%;
+      right: 12.5%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-dk), var(--gold-dk), transparent);
+    }
+    .hiw-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 0 1.5rem;
+      position: relative;
+    }
+    .step-circle {
+      width: 6rem;
+      height: 6rem;
+      border-radius: 50%;
+      border: 2px solid var(--gold-dk);
+      background: var(--ink-2);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 1.8rem;
       margin-bottom: 1.5rem;
+      position: relative;
+      z-index: 1;
+      transition: all 0.3s;
     }
-    
-    .feature-card h3 {
-      font-size: 1.5rem;
+    .hiw-step:hover .step-circle {
+      background: rgba(201,168,76,0.1);
+      border-color: var(--gold);
+      box-shadow: 0 0 30px rgba(201,168,76,0.2);
+      transform: scale(1.08);
+    }
+    .step-num {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: var(--ink);
+      font-size: 0.65rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hiw-step h3 { margin-bottom: 0.6rem; font-size: 1.05rem; }
+    .hiw-step p { color: var(--mist); font-size: 0.88rem; font-weight: 300; line-height: 1.6; }
+
+    /* ─── TESTIMONIALS ─────────────────────────────── */
+    .testi-section {
+      padding: 7rem 2.5rem;
+    }
+    .testi-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .testi-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 4rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .testi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1.5rem;
+    }
+    .testi-card {
+      background: var(--ink-2);
+      border: 1px solid rgba(201,168,76,0.1);
+      border-radius: var(--r-lg);
+      padding: 2.2rem;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.4s var(--ease-out);
+    }
+    .testi-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(201,168,76,0.3);
+      box-shadow: 0 20px 48px rgba(0,0,0,0.4);
+    }
+    .testi-card.featured-t {
+      grid-column: span 2;
+      background: linear-gradient(135deg, rgba(201,168,76,0.08), rgba(201,168,76,0.03));
+      border-color: rgba(201,168,76,0.25);
+    }
+    .testi-quote-mark {
+      font-family: var(--font-display);
+      font-size: 5rem;
+      color: var(--gold-dk);
+      line-height: 0.6;
+      margin-bottom: 1.2rem;
+      opacity: 0.5;
+    }
+    .testi-text {
+      font-size: 0.95rem;
+      font-weight: 300;
+      color: var(--cream);
+      line-height: 1.75;
+      margin-bottom: 1.8rem;
+      font-style: italic;
+    }
+    .testi-card.featured-t .testi-text {
+      font-size: 1.05rem;
+    }
+    .testi-author {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+    .testi-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold-dk), var(--gold));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+    .testi-name {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--cream);
+    }
+    .testi-role {
+      font-size: 0.78rem;
+      color: var(--ash);
+      font-weight: 300;
+    }
+    .testi-stars {
+      display: flex;
+      gap: 3px;
       margin-bottom: 1rem;
-      color: var(--text);
     }
-    
-    .feature-card p {
-      color: var(--text-light);
-      line-height: 1.7;
+    .ts { color: var(--gold); font-size: 0.85rem; }
+
+    /* ─── AI BADGE ─────────────────────────────────── */
+    .ai-section {
+      background: var(--ink-2);
+      border-top: 1px solid rgba(201,168,76,0.1);
+      padding: 7rem 2.5rem;
     }
-    
-    /* Demo Section */
-    .demo-section {
-      background: var(--card);
-      padding: 5rem 2rem;
-    }
-    
-    .demo-container {
-      max-width: 1000px;
+    .ai-inner {
+      max-width: 1200px;
       margin: 0 auto;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 3rem;
+      gap: 5rem;
       align-items: center;
     }
-    
-    .demo-preview {
-      background: var(--bg);
-      padding: 2rem;
-      border-radius: 12px;
-      box-shadow: var(--shadow-lg);
-    }
-    
-    .feedback-form-demo {
-      background: white;
-      padding: 2rem;
-      border-radius: 12px;
-    }
-    
-    .star-rating {
-      display: flex;
-      gap: 0.5rem;
-      font-size: 2rem;
-      margin: 1rem 0;
-      justify-content: center;
-    }
-    
-    .star {
-      cursor: pointer;
-      transition: all 0.2s;
-      color: #e2e8f0;
-    }
-    
-    .star:hover, .star.active {
-      color: #f59e0b;
-      transform: scale(1.2);
-    }
-    
-    .input-group {
-      margin: 1.5rem 0;
-    }
-    
-    .input-group label {
-      display: block;
-      margin-bottom: 0.5rem;
-      font-weight: 500;
-      color: var(--text);
-    }
-    
-    .input-group input,
-    .input-group textarea,
-    .input-group select {
-      width: 100%;
-      padding: 0.75rem;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 1rem;
-      transition: all 0.3s;
-    }
-    
-    .input-group input:focus,
-    .input-group textarea:focus,
-    .input-group select:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.1);
-    }
-    
-    .checkbox-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 0.75rem;
-    }
-    
-    .checkbox-item {
-      display: flex;
-      align-items: center;
-      padding: 0.75rem;
-      border: 2px solid var(--border);
-      border-radius: 8px;
-      cursor: pointer;
-      transition: all 0.3s;
-    }
-    
-    .checkbox-item:hover {
-      border-color: var(--primary);
-      background: #f0f7ff;
-    }
-    
-    .checkbox-item input {
-      margin-right: 0.5rem;
-    }
-    
-    /* Stats Section */
-    .stats-section {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      color: white;
-      padding: 5rem 2rem;
-    }
-    
-    .stats-grid {
-      max-width: 1200px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 3rem;
-      text-align: center;
-    }
-    
-    .stat-card {
-      padding: 2rem;
-    }
-    
-    .stat-number {
-      font-size: 3.5rem;
-      font-weight: 700;
-      margin-bottom: 0.5rem;
-    }
-    
-    .stat-label {
-      font-size: 1.1rem;
-      opacity: 0.95;
-    }
-    
-    /* Pricing Section */
-    .pricing-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 2rem;
-      max-width: 1200px;
-      margin: 0 auto;
-    }
-    
-    .pricing-card {
-      background: var(--card);
-      padding: 2.5rem;
-      border-radius: 12px;
-      box-shadow: var(--shadow);
-      border: 2px solid transparent;
-      transition: all 0.3s;
-    }
-    
-    .pricing-card:hover {
-      border-color: var(--primary);
-      transform: translateY(-8px);
-      box-shadow: var(--shadow-lg);
-    }
-    
-    .pricing-card.featured {
-      border-color: var(--primary);
+    .ai-visual {
       position: relative;
+      height: 380px;
     }
-    
-    .pricing-card.featured::before {
-      content: 'POPULAR';
+    .ai-orb {
       position: absolute;
-      top: -12px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--primary);
-      color: white;
-      padding: 0.25rem 1rem;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 700;
+      border-radius: 50%;
     }
-    
-    .price {
-      font-size: 3rem;
-      font-weight: 700;
-      color: var(--primary);
-      margin: 1rem 0;
+    .ai-orb-1 {
+      width: 260px; height: 260px;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(201,168,76,0.18) 0%, transparent 70%);
+      animation: pulse-orb 4s ease-in-out infinite;
     }
-    
-    .price-unit {
-      font-size: 1rem;
-      color: var(--text-light);
+    .ai-orb-2 {
+      width: 180px; height: 180px;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(201,168,76,0.25) 0%, transparent 70%);
+      animation: pulse-orb 4s ease-in-out infinite 0.8s;
     }
-    
-    .features-list {
-      list-style: none;
-      margin: 2rem 0;
-    }
-    
-    .features-list li {
-      padding: 0.75rem 0;
-      border-bottom: 1px solid var(--border);
+    .ai-center {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 90px; height: 90px;
+      border-radius: 50%;
+      background: var(--ink-3);
+      border: 2px solid var(--gold-dk);
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      justify-content: center;
+      font-size: 2.2rem;
     }
-    
-    .features-list li::before {
-      content: '✓';
-      color: var(--secondary);
-      font-weight: 700;
+    .ai-pill {
+      position: absolute;
+      background: var(--ink-3);
+      border: 1px solid rgba(201,168,76,0.25);
+      border-radius: 999px;
+      padding: 0.5rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--gold);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
     }
-    
-    /* Footer */
-    footer {
-      background: var(--text);
-      color: white;
-      padding: 3rem 2rem;
+    .ai-pill-1 { top: 12%; left: 8%; animation: float-a 5s ease-in-out infinite; }
+    .ai-pill-2 { top: 18%; right: 6%; animation: float-b 5s ease-in-out infinite 1s; }
+    .ai-pill-3 { bottom: 20%; left: 4%; animation: float-a 5s ease-in-out infinite 0.5s; }
+    .ai-pill-4 { bottom: 12%; right: 8%; animation: float-b 5s ease-in-out infinite 1.5s; }
+
+    .ai-features { list-style: none; margin-top: 2rem; }
+    .ai-features li {
+      padding: 1rem 0;
+      border-bottom: 1px solid rgba(245,240,232,0.07);
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      font-size: 0.95rem;
+      color: var(--mist);
+      font-weight: 300;
+    }
+    .ai-features li strong { color: var(--cream); font-weight: 500; display: block; margin-bottom: 0.2rem; }
+    .ai-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 0.1rem; }
+
+    /* ─── CTA ──────────────────────────────────────── */
+    .cta-section {
+      padding: 7rem 2.5rem;
       text-align: center;
+      position: relative;
+      overflow: hidden;
     }
-    
-    .footer-content {
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 700px; height: 500px;
+      background: radial-gradient(ellipse, rgba(201,168,76,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .cta-section h2 { margin-bottom: 1.2rem; }
+    .cta-section p { color: var(--mist); font-size: 1rem; font-weight: 300; margin-bottom: 2.5rem; }
+    .cta-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .cta-note { margin-top: 1.5rem; font-size: 0.8rem; color: var(--ash); }
+
+    /* ─── FOOTER ───────────────────────────────────── */
+    footer {
+      background: var(--ink-2);
+      border-top: 1px solid rgba(201,168,76,0.15);
+      padding: 3rem 2.5rem 2rem;
+    }
+    .footer-inner {
       max-width: 1200px;
       margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1.5rem;
     }
-    
     .footer-links {
       display: flex;
-      justify-content: center;
       gap: 2rem;
-      margin: 2rem 0;
+      list-style: none;
       flex-wrap: wrap;
     }
-    
     .footer-links a {
-      color: white;
+      font-size: 0.8rem;
+      color: var(--ash);
       text-decoration: none;
-      opacity: 0.8;
-      transition: opacity 0.3s;
+      letter-spacing: 0.06em;
+      transition: color 0.25s;
     }
-    
-    .footer-links a:hover {
-      opacity: 1;
+    .footer-links a:hover { color: var(--gold); }
+    .footer-copy {
+      font-size: 0.78rem;
+      color: var(--ash);
+      margin-top: 2rem;
+      text-align: center;
     }
-    
-    /* Responsive */
-    @media (max-width: 768px) {
-      .hero h1 {
-        font-size: 2rem;
-      }
-      
-      .hero p {
-        font-size: 1rem;
-      }
-      
-      .hero-buttons {
-        flex-direction: column;
-      }
-      
-      .demo-container {
-        grid-template-columns: 1fr;
-      }
-      
-      .nav-links {
-        display: none;
-      }
-      
-      .checkbox-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-    
-    /* Loading Animation */
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-    
-    .loading {
-      border: 3px solid var(--border);
-      border-top-color: var(--primary);
-      border-radius: 50%;
-      width: 40px;
-      height: 40px;
-      animation: spin 0.8s linear infinite;
-    }
-    /* --- Watermark styles --- */
+
+    /* ─── WATERMARK & MODAL ────────────────────────── */
     .watermark {
       position: fixed;
-      right: 14px;
-      bottom: 14px;
+      right: 14px; bottom: 14px;
       z-index: 9999;
-      opacity: 0.12;
-      font-size: 12px;
-      color: #000;
-      pointer-events: none;       /* don't interfere with clicks */
-      user-select: none;          /* not selectable */
-      padding: 6px 10px;
-      border-radius: 6px;
-      backdrop-filter: none;
+      font-size: 10px;
+      color: var(--mist);
+      opacity: 0.18;
+      pointer-events: none;
+      user-select: none;
+      letter-spacing: 0.05em;
       transform: rotate(-6deg);
-      letter-spacing: 0.2px;
-      mix-blend-mode: normal;
     }
-    /* Modal (creator popup) styles */
     .creator-modal {
-      display: none;              /* shown on load via JS */
+      display: none;
       position: fixed;
       inset: 0;
       z-index: 20000;
       align-items: center;
       justify-content: center;
-      background: rgba(7,10,20,0.45);
+      background: rgba(7,6,5,0.7);
+      backdrop-filter: blur(8px);
     }
     .creator-content {
-      background: var(--card);
-      padding: 20px 24px;
-      border-radius: 10px;
-      width: min(420px, 92%);
-      box-shadow: var(--shadow-lg);
-      position: relative;
+      background: var(--ink-3);
+      border: 1px solid rgba(201,168,76,0.3);
+      border-radius: var(--r-lg);
+      padding: 2.5rem;
+      width: min(400px, 90%);
       text-align: center;
-      color: var(--text);
+      position: relative;
+      box-shadow: 0 40px 80px rgba(0,0,0,0.6);
+    }
+    .creator-logo {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 1.2rem;
     }
     .creator-content h2 {
-      margin-bottom: 6px;
-      font-size: 1.25rem;
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+      font-family: var(--font-body);
+      font-weight: 600;
+      color: var(--cream);
     }
-    .creator-content p {
-      color: var(--text-light);
-      margin-bottom: 8px;
-    }
+    .creator-content p { color: var(--mist); font-size: 0.9rem; font-weight: 300; margin-bottom: 1.5rem; }
     .creator-close {
-      position: absolute;
-      right: 10px;
-      top: 8px;
-      width: 34px;
-      height: 34px;
-      border-radius: 6px;
+      width: 100%;
+      padding: 0.8rem;
+      border-radius: var(--r-sm);
       border: none;
-      background: transparent;
-      font-size: 20px;
+      background: var(--gold);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
       cursor: pointer;
-      color: var(--text-light);
+      transition: all 0.25s;
     }
-    .creator-close:hover {
-      background: rgba(0,0,0,0.04);
-      color: var(--text);
+    .creator-close:hover { background: var(--gold-lt); }
+
+    /* ─── KEYFRAMES ────────────────────────────────── */
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
     }
-    .creator-ack {
-      margin-top: 8px;
-      font-size: 0.9rem;
-      color: var(--text-light);
+    @keyframes fadeIn {
+      from { opacity: 0; } to { opacity: 1; }
     }
-    /* hide watermark on print */
-    @media print { .watermark, .creator-modal { display: none !important; } }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+    @keyframes scrollPulse {
+      0%,100% { opacity: 0.4; transform: scaleY(1); }
+      50%      { opacity: 1;   transform: scaleY(1.15); }
+    }
+    @keyframes pulse-orb {
+      0%,100% { opacity: 0.6; transform: translate(-50%,-50%) scale(1); }
+      50%      { opacity: 1;   transform: translate(-50%,-50%) scale(1.12); }
+    }
+    @keyframes float-a {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-10px); }
+    }
+    @keyframes float-b {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(8px); }
+    }
+
+    /* ─── RESPONSIVE ───────────────────────────────── */
+    @media (max-width: 900px) {
+      .features-layout { grid-template-columns: 1fr; }
+      .feat.wide { grid-column: auto; }
+      .feat.wide .feat-inner { grid-template-columns: 1fr; }
+      .demo-inner { grid-template-columns: 1fr; gap: 3rem; }
+      .stats-inner { grid-template-columns: 1fr 1fr; }
+      .hiw-steps { grid-template-columns: 1fr 1fr; }
+      .hiw-steps::before { display: none; }
+      .testi-grid { grid-template-columns: 1fr; }
+      .testi-card.featured-t { grid-column: auto; }
+      .ai-inner { grid-template-columns: 1fr; }
+      .ai-visual { height: 260px; }
+      .nav-links { display: none; }
+      .footer-inner { flex-direction: column; text-align: center; }
+    }
+    @media (max-width: 600px) {
+      .stats-inner { grid-template-columns: 1fr 1fr; }
+      .hiw-steps { grid-template-columns: 1fr; }
+      .hero { padding-bottom: 4rem; }
+      .section { padding: 5rem 1.5rem; }
+    }
   </style>
 </head>
 <body>
-  <!-- Navigation -->
-  <nav>
-    <div class="nav-container">
-      <div class="logo">
-        🍽️ FeedbackPro
-      </div>
+
+  <!-- NAV -->
+  <nav id="navbar">
+    <div class="nav-inner">
+      <div class="logo">Feedback<span>Pro</span></div>
       <ul class="nav-links">
         <li><a href="#features">Features</a></li>
-        <li><a href="#demo">Demo</a></li>
-        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#demo">Live Demo</a></li>
+        <li><a href="#testimonials">Reviews</a></li>
         <li><a href="#contact">Contact</a></li>
       </ul>
-      <a href="#demo" class="btn btn-primary">Try Demo</a>
+      <a href="#demo" class="btn btn-gold">Try Demo</a>
     </div>
   </nav>
-  <!-- Hero Section -->
+
+  <!-- HERO -->
   <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
     <div class="hero-content">
-      <h1>Transform Restaurant Feedback Into Growth</h1>
-      <p>Collect, analyze, and act on customer feedback in real-time. Powered by AI sentiment analysis and designed for restaurants who care.</p>
-      <div class="hero-buttons">
-        <a href="#demo" class="btn btn-primary">Try Live Demo</a>
-        <a href="#pricing" class="btn btn-secondary">View Pricing</a>
+      <p class="hero-label">Restaurant Intelligence Platform</p>
+      <h1>Turn Every Meal Into<br/><em>Meaningful Insight</em></h1>
+      <p class="hero-sub">Collect guest feedback in 30 seconds. Understand sentiment instantly. Act before issues become reviews.</p>
+      <div class="hero-actions">
+        <a href="#demo" class="btn btn-gold">Try Live Demo →</a>
+        <a href="#features" class="btn btn-outline">Explore Features</a>
       </div>
     </div>
+    <div class="hero-scroll">
+      <span>Scroll</span>
+      <div class="scroll-line"></div>
+    </div>
   </section>
-  <!-- Features Section -->
+
+  <!-- MARQUEE -->
+  <div class="marquee-wrap" aria-hidden="true">
+    <div class="marquee-track">
+      <span class="marquee-item">QR Feedback</span>
+      <span class="marquee-item"><span class="dot">✦</span>AI Sentiment</span>
+      <span class="marquee-item"><span class="dot">✦</span>Real-Time Analytics</span>
+      <span class="marquee-item"><span class="dot">✦</span>NPS Tracking</span>
+      <span class="marquee-item"><span class="dot">✦</span>Instant Alerts</span>
+      <span class="marquee-item"><span class="dot">✦</span>Offline-First</span>
+      <span class="marquee-item"><span class="dot">✦</span>Auto Coupons</span>
+      <span class="marquee-item"><span class="dot">✦</span>Multi-Location</span>
+      <!-- Duplicate for seamless loop -->
+      <span class="marquee-item">QR Feedback</span>
+      <span class="marquee-item"><span class="dot">✦</span>AI Sentiment</span>
+      <span class="marquee-item"><span class="dot">✦</span>Real-Time Analytics</span>
+      <span class="marquee-item"><span class="dot">✦</span>NPS Tracking</span>
+      <span class="marquee-item"><span class="dot">✦</span>Instant Alerts</span>
+      <span class="marquee-item"><span class="dot">✦</span>Offline-First</span>
+      <span class="marquee-item"><span class="dot">✦</span>Auto Coupons</span>
+      <span class="marquee-item"><span class="dot">✦</span>Multi-Location</span>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
   <section id="features" class="section">
-    <h2 class="section-title">Everything You Need to Delight Customers</h2>
-    <p class="section-subtitle">Powerful features designed for modern restaurants. From QR code feedback to AI-powered insights.</p>
-    
-    <div class="features-grid">
-      <div class="feature-card">
-        <div class="feature-icon">⭐</div>
+    <p class="section-tag">What We Offer</p>
+    <h2 class="section-title">Built for Restaurants<br/><em>That Truly Care</em></h2>
+    <p class="section-sub">Every feature crafted around one goal — happy guests returning again and again.</p>
+
+    <div class="features-layout">
+      <div class="feat">
+        <div class="feat-num">01</div>
+        <div class="feat-icon">⭐</div>
         <h3>Quick Feedback Collection</h3>
-        <p>QR code on receipts. 30-second surveys. Mobile-optimized forms that customers actually complete.</p>
+        <p>QR code on receipts. 30-second surveys. Mobile-optimised forms that guests actually complete — even when they're in a hurry.</p>
+        <div class="feat-tags">
+          <span class="tag">QR Code</span>
+          <span class="tag">Mobile-First</span>
+        </div>
       </div>
-      
-      <div class="feature-card">
-        <div class="feature-icon">🤖</div>
+
+      <div class="feat">
+        <div class="feat-num">02</div>
+        <div class="feat-icon">🤖</div>
         <h3>AI Sentiment Analysis</h3>
-        <p>Automatically detect positive, neutral, or negative feedback. Get alerted on issues before they become reviews.</p>
+        <p>Automatically classify positive, neutral, or negative submissions. Receive instant alerts so you can resolve problems in hours, not days.</p>
+        <div class="feat-tags">
+          <span class="tag">NLP</span>
+          <span class="tag">Auto-Alerts</span>
+        </div>
       </div>
-      
-      <div class="feature-card">
-        <div class="feature-icon">📊</div>
-        <h3>Real-Time Analytics</h3>
-        <p>Track CSAT, NPS, trending complaints, and rating changes. Make data-driven decisions instantly.</p>
-      </div>
-      
-      <div class="feature-card">
-        <div class="feature-icon">🔔</div>
-        <h3>Instant Alerts</h3>
-        <p>Get notified immediately when negative feedback comes in. Respond within hours, not days.</p>
-      </div>
-      
-      <div class="feature-card">
-        <div class="feature-icon">💾</div>
-        <h3>Offline-First</h3>
-        <p>Works without internet. Syncs automatically when connected. Never lose customer feedback.</p>
-      </div>
-      
-      <div class="feature-card">
-        <div class="feature-icon">🎁</div>
-        <h3>Incentive Coupons</h3>
-        <p>Auto-generate discount codes on submission. Increase response rates by 3-5x with rewards.</p>
-      </div>
-    </div>
-  </section>
-  <!-- Demo Section -->
-  <section id="demo" class="demo-section">
-    <div class="demo-container">
-      <div>
-        <h2 style="font-size: 2.5rem; margin-bottom: 1rem;">Try It Yourself</h2>
-        <p style="color: var(--text-light); font-size: 1.1rem; margin-bottom: 2rem;">
-          This is what your customers will see. Simple, fast, and beautiful.
-        </p>
-        <ul style="list-style: none; color: var(--text-light);">
-          <li style="margin-bottom: 1rem;">✓ Large touch targets for mobile</li>
-          <li style="margin-bottom: 1rem;">✓ Auto-coupon generation</li>
-          <li style="margin-bottom: 1rem;">✓ Photo upload capability</li>
-          <li style="margin-bottom: 1rem;">✓ Less than 60 seconds to complete</li>
-        </ul>
-      </div>
-      
-      <div class="demo-preview">
-        <div class="feedback-form-demo">
-          <h3 style="text-align: center; margin-bottom: 1rem;">Quick Feedback</h3>
-          <p style="text-align: center; color: var(--text-light); font-size: 0.9rem; margin-bottom: 1.5rem;">
-            Help us improve (30 seconds)
-          </p>
-          
-          <div class="star-rating" id="starRating">
-            <span class="star" data-rating="1">★</span>
-            <span class="star" data-rating="2">★</span>
-            <span class="star" data-rating="3">★</span>
-            <span class="star" data-rating="4">★</span>
-            <span class="star" data-rating="5">★</span>
-          </div>
-          
-          <div class="input-group">
-            <label>What did you enjoy?</label>
-            <div class="checkbox-grid">
-              <label class="checkbox-item">
-                <input type="checkbox" value="food"> Food
-              </label>
-              <label class="checkbox-item">
-                <input type="checkbox" value="service"> Service
-              </label>
-              <label class="checkbox-item">
-                <input type="checkbox" value="ambience"> Ambience
-              </label>
-              <label class="checkbox-item">
-                <input type="checkbox" value="price"> Price
-              </label>
+
+      <div class="feat wide">
+        <div class="feat-inner">
+          <div>
+            <div class="feat-num">03</div>
+            <div class="feat-icon">📊</div>
+            <h3>Real-Time Analytics Dashboard</h3>
+            <p>Track CSAT scores, NPS trends, trending complaints, and rating changes across all your locations in one elegant dashboard. Make data-driven decisions instantly — no spreadsheet required.</p>
+            <div class="feat-tags">
+              <span class="tag">Live Charts</span>
+              <span class="tag">NPS</span>
+              <span class="tag">CSAT</span>
+              <span class="tag">Multi-Location</span>
             </div>
           </div>
-          
-          <div class="input-group">
-            <label>Quick comment (optional)</label>
-            <textarea rows="3" placeholder="Tell us more..."></textarea>
+          <div style="text-align: center;">
+            <!-- mini chart decoration -->
+            <svg viewBox="0 0 260 160" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:260px;opacity:0.7">
+              <polyline points="10,130 50,90 90,100 130,60 170,75 210,35 250,45" fill="none" stroke="#c9a84c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="130" cy="60" r="5" fill="#c9a84c"/>
+              <circle cx="250" cy="45" r="5" fill="#c9a84c"/>
+              <line x1="10" y1="150" x2="250" y2="150" stroke="rgba(201,168,76,0.2)" stroke-width="1"/>
+              <line x1="10" y1="10"  x2="10"  y2="150" stroke="rgba(201,168,76,0.2)" stroke-width="1"/>
+              <text x="90" y="155" fill="#6b6860" font-size="9" font-family="DM Sans, sans-serif">Jan</text>
+              <text x="170" y="155" fill="#6b6860" font-size="9" font-family="DM Sans, sans-serif">Jun</text>
+              <text x="230" y="155" fill="#6b6860" font-size="9" font-family="DM Sans, sans-serif">Dec</text>
+            </svg>
           </div>
-          
-          <button class="btn btn-primary" style="width: 100%;" onclick="showDemoSuccess()">
-            Submit Feedback
-          </button>
+        </div>
+      </div>
+
+      <div class="feat">
+        <div class="feat-num">04</div>
+        <div class="feat-icon">🔔</div>
+        <h3>Instant Alerts</h3>
+        <p>Negative feedback triggers an immediate SMS, email, or WhatsApp notification so your team can swoop in and save the experience.</p>
+        <div class="feat-tags">
+          <span class="tag">SMS</span>
+          <span class="tag">WhatsApp</span>
+        </div>
+      </div>
+
+      <div class="feat">
+        <div class="feat-num">05</div>
+        <div class="feat-icon">🎁</div>
+        <h3>Incentive Coupons</h3>
+        <p>Auto-generate unique discount codes on submission. Boost response rates 3–5× with tangible rewards guests actually use.</p>
+        <div class="feat-tags">
+          <span class="tag">Auto-Generate</span>
+          <span class="tag">Unique Codes</span>
+        </div>
+      </div>
+
+      <div class="feat">
+        <div class="feat-num">06</div>
+        <div class="feat-icon">💾</div>
+        <h3>Offline-First Sync</h3>
+        <p>Works seamlessly without internet. Responses queue locally and sync the moment connectivity returns. Never lose a single guest response.</p>
+        <div class="feat-tags">
+          <span class="tag">Offline</span>
+          <span class="tag">Auto-Sync</span>
         </div>
       </div>
     </div>
   </section>
-  <!-- Stats Section -->
-  <section class="stats-section">
-    <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-number">15%+</div>
-        <div class="stat-label">Response Rate</div>
+
+  <!-- DEMO -->
+  <section id="demo" class="demo-section">
+    <div class="demo-inner">
+      <div class="demo-info">
+        <p class="section-tag">Live Demo</p>
+        <h2 class="section-title">See What Your<br/><em>Guests Will See</em></h2>
+        <p class="section-sub" style="margin-bottom:0;">A frictionless experience that feels native on every device — because the best survey is the one customers actually finish.</p>
+
+        <ul class="demo-checklist">
+          <li><span class="ck">✓</span>Large touch targets — no pinching or zooming</li>
+          <li><span class="ck">✓</span>Unique discount coupon on every submission</li>
+          <li><span class="ck">✓</span>Photo upload and voice note capability</li>
+          <li><span class="ck">✓</span>Average completion time under 60 seconds</li>
+          <li><span class="ck">✓</span>Custom branding with your logo and colours</li>
+        </ul>
       </div>
-      <div class="stat-card">
-        <div class="stat-number">25%</div>
-        <div class="stat-label">CSAT Improvement</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-number">&lt;4hr</div>
-        <div class="stat-label">Response Time</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-number">50%</div>
-        <div class="stat-label">Cost Savings</div>
+
+      <div class="fb-card">
+        <p class="fb-card-title">Share Your Experience</p>
+        <p class="fb-card-sub">Takes less than a minute • Earn a 10% coupon</p>
+
+        <div class="star-row" id="starRow">
+          <button class="star-btn" data-r="1">★</button>
+          <button class="star-btn" data-r="2">★</button>
+          <button class="star-btn" data-r="3">★</button>
+          <button class="star-btn" data-r="4">★</button>
+          <button class="star-btn" data-r="5">★</button>
+        </div>
+
+        <p class="fb-label">What did you enjoy?</p>
+        <div class="fb-chips">
+          <button class="chip" onclick="this.classList.toggle('selected')">🍛 Food</button>
+          <button class="chip" onclick="this.classList.toggle('selected')">🤝 Service</button>
+          <button class="chip" onclick="this.classList.toggle('selected')">🕯️ Ambience</button>
+          <button class="chip" onclick="this.classList.toggle('selected')">💰 Value</button>
+        </div>
+
+        <textarea class="fb-textarea" rows="3" placeholder="Anything else you'd like to share…"></textarea>
+
+        <button class="fb-submit" onclick="demoSuccess()">Submit & Get 10% Off →</button>
       </div>
     </div>
   </section>
-  <!-- Pricing Section -->
-  <section id="pricing" class="section">
-    <h2 class="section-title">Simple, Transparent Pricing</h2>
-    <p class="section-subtitle">Start free, scale as you grow. No hidden fees. Cancel anytime.</p>
-    
-    <div class="pricing-grid">
-      <div class="pricing-card">
-        <h3>Starter</h3>
-        <div class="price">₹2,000<span class="price-unit">/month</span></div>
-        <ul class="features-list">
-          <li>1 restaurant location</li>
-          <li>500 feedback entries/month</li>
-          <li>Basic analytics dashboard</li>
-          <li>Email alerts</li>
-          <li>7-day data retention</li>
-          <li>QR code generation</li>
-        </ul>
-        <button class="btn btn-primary" style="width: 100%;">Get Started</button>
+
+  <!-- STATS -->
+  <div class="stats-band">
+    <div class="stats-inner">
+      <div class="stat">
+        <div class="stat-num" data-target="15">0</div>
+        <div class="stat-lbl">% Avg Response Rate</div>
       </div>
-      
-      <div class="pricing-card featured">
-        <h3>Growth</h3>
-        <div class="price">₹4,000<span class="price-unit">/month</span></div>
-        <ul class="features-list">
-          <li>3 restaurant locations</li>
-          <li>2,000 feedback entries/month</li>
-          <li>Advanced analytics + NPS</li>
-          <li>SMS & Email alerts</li>
-          <li>30-day data retention</li>
-          <li>Priority support</li>
-          <li>Custom branding</li>
-        </ul>
-        <button class="btn btn-primary" style="width: 100%;">Get Started</button>
+      <div class="stat">
+        <div class="stat-num" data-target="25">0</div>
+        <div class="stat-lbl">% CSAT Improvement</div>
       </div>
-      
-      <div class="pricing-card">
-        <h3>Pro</h3>
-        <div class="price">₹8,000<span class="price-unit">/month</span></div>
-        <ul class="features-list">
-          <li>10 restaurant locations</li>
-          <li>Unlimited feedback</li>
-          <li>Full analytics suite</li>
-          <li>WhatsApp integration</li>
-          <li>12-month data retention</li>
-          <li>API access</li>
-          <li>Dedicated success manager</li>
-        </ul>
-        <button class="btn btn-primary" style="width: 100%;">Get Started</button>
+      <div class="stat">
+        <div class="stat-num" style="font-size:2.4rem">&#60;4hr</div>
+        <div class="stat-lbl">Avg Response Time</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" data-target="50">0</div>
+        <div class="stat-lbl">% Cost Savings</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <section class="hiw-section">
+    <div class="hiw-inner">
+      <p class="section-tag">Process</p>
+      <h2 class="section-title">Up & Running in<br/><em>Four Steps</em></h2>
+
+      <div class="hiw-steps">
+        <div class="hiw-step">
+          <div class="step-circle">
+            <span class="step-num">1</span>
+            🖨️
+          </div>
+          <h3>Print QR Code</h3>
+          <p>Download your unique QR code and print it on receipts, table cards, or digital menus.</p>
+        </div>
+        <div class="hiw-step">
+          <div class="step-circle">
+            <span class="step-num">2</span>
+            📱
+          </div>
+          <h3>Guest Scans</h3>
+          <p>Guests scan the code and complete the beautifully simple form in under a minute.</p>
+        </div>
+        <div class="hiw-step">
+          <div class="step-circle">
+            <span class="step-num">3</span>
+            🤖
+          </div>
+          <h3>AI Analyses</h3>
+          <p>Our NLP engine classifies sentiment and routes alerts instantly to your manager on duty.</p>
+        </div>
+        <div class="hiw-step">
+          <div class="step-circle">
+            <span class="step-num">4</span>
+            📊
+          </div>
+          <h3>You Act</h3>
+          <p>Review your live dashboard, respond to issues, and watch ratings improve week by week.</p>
+        </div>
       </div>
     </div>
   </section>
-  <!-- Footer -->
-  <footer id="contact">
-    <div class="footer-content">
-      <div class="logo" style="justify-content: center; color: white; font-size: 2rem; margin-bottom: 1rem;">
-        🍽️ FeedbackPro
+
+  <!-- TESTIMONIALS -->
+  <section id="testimonials" class="testi-section">
+    <div class="testi-inner">
+      <div class="testi-header">
+        <div>
+          <p class="section-tag">Testimonials</p>
+          <h2 class="section-title">What Restaurateurs<br/><em>Are Saying</em></h2>
+        </div>
+        <p style="color:var(--mist);font-size:0.9rem;max-width:260px;font-weight:300;text-align:right;">From small cafés to multi-location chains across Kolkata and beyond.</p>
       </div>
-      <p style="opacity: 0.8; margin-bottom: 2rem;">
-        Transform restaurant feedback into growth. Built for Kolkata, designed for the world.
-      </p>
-      <div class="footer-links">
-        <a href="#features">Features</a>
-        <a href="#demo">Demo</a>
-        <a href="#pricing">Pricing</a>
-        <a href="#">Documentation</a>
-        <a href="#">Privacy Policy</a>
-        <a href="#">Terms of Service</a>
+
+      <div class="testi-grid">
+        <div class="testi-card featured-t">
+          <div class="testi-stars"><span class="ts">★</span><span class="ts">★</span><span class="ts">★</span><span class="ts">★</span><span class="ts">★</span></div>
+          <div class="testi-quote-mark">"</div>
+          <p class="testi-text">We went from two Google reviews a month to a torrent of insight. Within three weeks of using FeedbackPro, we identified a recurring complaint about wait times on weekends, fixed our staffing, and our CSAT jumped by 18 points. I only wish we'd started sooner.</p>
+          <div class="testi-author">
+            <div class="testi-avatar">R</div>
+            <div>
+              <div class="testi-name">Rajesh Agarwal</div>
+              <div class="testi-role">Owner, Amber Bistro · Park Street, Kolkata</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testi-card">
+          <div class="testi-stars"><span class="ts">★</span><span class="ts">★</span><span class="ts">★</span><span class="ts">★</span><span class="ts">★</span></div>
+          <div class="testi-quote-mark">"</div>
+          <p class="testi-text">The AI alerts are a game-changer. If a table leaves unhappy, I know before they post anything online. My response rate to negative feedback is now under 2 hours.</p>
+          <div class="testi-author">
+            <div class="testi-avatar">P</div>
+            <div>
+              <div class="testi-name">Priya Mehta</div>
+              <div class="testi-role">GM, The Spice Terrace · Salt Lake</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testi-card">
+          <div class="testi-stars"><span class="ts">★</span><span class="ts">★</span><span class="ts">★</span><span class="ts">★</span><span class="ts">★</span></div>
+          <div class="testi-quote-mark">"</div>
+          <p class="testi-text">Setup took under 20 minutes. The coupon feature alone increased our repeat visits — guests actually show the discount on their next booking. Brilliant idea.</p>
+          <div class="testi-author">
+            <div class="testi-avatar">S</div>
+            <div>
+              <div class="testi-name">Sourav Biswas</div>
+              <div class="testi-role">Chef-Owner, Adda 22 · Behala</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testi-card">
+          <div class="testi-stars"><span class="ts">★</span><span class="ts">★</span><span class="ts">★</span><span class="ts">★</span><span class="ts">★</span></div>
+          <div class="testi-quote-mark">"</div>
+          <p class="testi-text">Managing three outlets used to mean three guesses. Now I have one dashboard showing me exactly which location needs attention. The NPS trend view is my Monday morning ritual.</p>
+          <div class="testi-author">
+            <div class="testi-avatar">D</div>
+            <div>
+              <div class="testi-name">Debjani Roy</div>
+              <div class="testi-role">Director, Kolkata Food Ventures</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="testi-card">
+          <div class="testi-stars"><span class="ts">★</span><span class="ts">★</span><span class="ts">★</span><span class="ts">★</span><span class="ts">★</span></div>
+          <div class="testi-quote-mark">"</div>
+          <p class="testi-text">Our waitstaff was skeptical at first, but when they saw how the tips improved as we acted on feedback — they became our biggest cheerleaders. The offline sync is rock-solid.</p>
+          <div class="testi-author">
+            <div class="testi-avatar">A</div>
+            <div>
+              <div class="testi-name">Ankita Das</div>
+              <div class="testi-role">Operations Head, Café Aamra</div>
+            </div>
+          </div>
+        </div>
       </div>
-      <p style="opacity: 0.6; font-size: 0.9rem;">
-        © 2025 FeedbackPro. Built with ❤️ by Arnab | IEM Kolkata
-      </p>
     </div>
+  </section>
+
+  <!-- AI SECTION -->
+  <section class="ai-section">
+    <div class="ai-inner">
+      <div>
+        <p class="section-tag">Powered by AI</p>
+        <h2 class="section-title">Intelligence That<br/><em>Never Sleeps</em></h2>
+        <p class="section-sub" style="margin-bottom:0;">Our AI engine works 24/7 so you don't have to manually read every submission to spot what matters.</p>
+
+        <ul class="ai-features">
+          <li>
+            <span class="ai-icon">🧠</span>
+            <div><strong>Sentiment Classification</strong>Every response scored positive, neutral, or negative in milliseconds.</div>
+          </li>
+          <li>
+            <span class="ai-icon">📌</span>
+            <div><strong>Topic Extraction</strong>Automatically surface recurring themes — "slow service", "cold food", "great biryani".</div>
+          </li>
+          <li>
+            <span class="ai-icon">📈</span>
+            <div><strong>Trend Forecasting</strong>Spot rating dips 2–3 days before they appear on public review platforms.</div>
+          </li>
+          <li>
+            <span class="ai-icon">🌐</span>
+            <div><strong>Multi-Language Support</strong>Understands Bengali, Hindi, and English natively — no translations needed.</div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="ai-visual">
+        <div class="ai-orb ai-orb-1"></div>
+        <div class="ai-orb ai-orb-2"></div>
+        <div class="ai-center">🤖</div>
+        <div class="ai-pill ai-pill-1">Sentiment</div>
+        <div class="ai-pill ai-pill-2">Topics</div>
+        <div class="ai-pill ai-pill-3">NPS Score</div>
+        <div class="ai-pill ai-pill-4">Forecast</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section" id="contact">
+    <p class="section-tag">Get Started</p>
+    <h2>Ready to Hear What<br/><em>Guests Really Think?</em></h2>
+    <p>No contracts. No setup fee. Get your first QR code in under 20 minutes.</p>
+    <div class="cta-actions">
+      <a href="#demo" class="btn btn-gold">Start Free Trial →</a>
+      <a href="mailto:arnab@feedbackpro.in" class="btn btn-outline">Talk to Arnab</a>
+    </div>
+    <p class="cta-note">Built with ❤️ in Kolkata · IEM 2025</p>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-inner">
+      <div class="logo" style="font-size:1.2rem;">Feedback<span>Pro</span></div>
+      <ul class="footer-links">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#demo">Demo</a></li>
+        <li><a href="#testimonials">Reviews</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms</a></li>
+      </ul>
+    </div>
+    <p class="footer-copy">© 2025 FeedbackPro — Created by Arnab Patra · IEM Kolkata</p>
   </footer>
-  <!-- Watermark (small, non-interactive) -->
-  <div class="watermark" aria-hidden="true">
-    Created by Arnab Patra — Student, IEM Kolkata
-  </div>
-  <!-- Creator Modal (shown on open; closes only when user clicks the X) -->
-  <div id="creatorModal" class="creator-modal" role="dialog" aria-modal="true" aria-labelledby="creatorTitle" aria-describedby="creatorDesc">
-    <div class="creator-content" role="document">
-      <button id="creatorClose" class="creator-close" aria-label="Close creator message">✕</button>
-      <h2 id="creatorTitle">Created by Arnab Patra</h2>
-      <p id="creatorDesc">Student, IEM Kolkata</p>
-      <div class="creator-ack small">Welcome — please close this message to continue.</div>
+
+  <!-- WATERMARK -->
+  <div class="watermark" aria-hidden="true">Created by Arnab Patra — IEM Kolkata</div>
+
+  <!-- CREATOR MODAL -->
+  <div id="creatorModal" class="creator-modal" role="dialog" aria-modal="true">
+    <div class="creator-content">
+      <div class="creator-logo">FeedbackPro</div>
+     
+      <p>Student, IEM Kolkata<br/>Restaurant Intelligence Platform — 2025</p>
+      <button id="creatorClose" class="creator-close">Enter the Platform →</button>
     </div>
   </div>
+
   <script>
-    // Star rating interaction
-    const stars = document.querySelectorAll('.star');
-    let selectedRating = 0;
-    
-    stars.forEach(star => {
-      star.addEventListener('click', function() {
-        selectedRating = this.dataset.rating;
-        updateStars(selectedRating);
+    /* ── NAV SCROLL ── */
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 40);
+    });
+
+    /* ── STAR RATING ── */
+    let chosenRating = 0;
+    const starBtns = document.querySelectorAll('.star-btn');
+    starBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        chosenRating = +btn.dataset.r;
+        updateStars(chosenRating);
       });
-      
-      star.addEventListener('mouseenter', function() {
-        updateStars(this.dataset.rating);
+      btn.addEventListener('mouseenter', () => updateStars(+btn.dataset.r));
+      btn.addEventListener('mouseleave', () => updateStars(chosenRating));
+    });
+    function updateStars(n) {
+      starBtns.forEach((b, i) => b.classList.toggle('lit', i < n));
+    }
+
+    /* ── DEMO SUCCESS ── */
+    function demoSuccess() {
+      const overlay = document.createElement('div');
+      overlay.style.cssText = `
+        position:fixed;inset:0;z-index:30000;
+        display:flex;align-items:center;justify-content:center;
+        background:rgba(7,6,5,0.75);backdrop-filter:blur(10px);
+      `;
+      overlay.innerHTML = `
+        <div style="background:var(--ink-3);border:1px solid rgba(201,168,76,0.35);border-radius:20px;
+          padding:3rem;text-align:center;max-width:360px;width:90%;
+          box-shadow:0 40px 80px rgba(0,0,0,0.6);">
+          <div style="font-size:3rem;margin-bottom:1rem;">🎉</div>
+          <h3 style="font-family:var(--font-display);color:var(--gold);margin-bottom:0.75rem;font-size:1.5rem;">Thank You!</h3>
+          <p style="color:var(--mist);font-size:0.9rem;font-weight:300;margin-bottom:1.5rem;">Your feedback has been recorded. Here's your exclusive coupon:</p>
+          <div style="background:rgba(201,168,76,0.1);border:1.5px dashed var(--gold-dk);border-radius:10px;
+            padding:1rem;font-family:var(--font-display);font-size:1.6rem;font-weight:800;
+            color:var(--gold);letter-spacing:0.12em;margin-bottom:1.5rem;">DEMO10</div>
+          <p style="color:var(--ash);font-size:0.75rem;margin-bottom:1.5rem;">Demo only — no data was saved</p>
+          <button onclick="this.closest('div[style]').parentElement.remove()"
+            style="width:100%;padding:0.8rem;border-radius:8px;border:none;
+            background:var(--gold);color:var(--ink);font-family:var(--font-body);
+            font-size:0.82rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;">
+            Close
+          </button>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+    }
+
+    /* ── SMOOTH SCROLL ── */
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        const t = document.querySelector(a.getAttribute('href'));
+        if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
       });
     });
-    
-    document.getElementById('starRating').addEventListener('mouseleave', function() {
-      updateStars(selectedRating);
-    });
-    
-    function updateStars(rating) {
-      stars.forEach((star, index) => {
-        if (index < rating) {
-          star.classList.add('active');
-        } else {
-          star.classList.remove('active');
+
+    /* ── COUNTER ANIMATION ── */
+    const counters = document.querySelectorAll('[data-target]');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const el = entry.target;
+          const target = +el.dataset.target;
+          let current = 0;
+          const step = target / 40;
+          const timer = setInterval(() => {
+            current = Math.min(current + step, target);
+            el.textContent = Math.round(current) + '%';
+            if (current >= target) clearInterval(timer);
+          }, 30);
+          observer.unobserve(el);
         }
       });
-    }
-    
-    // Demo success message
-    function showDemoSuccess() {
-      alert('🎉 Thank you for your feedback!\n\nHere\'s your 10% discount code: DEMO10\n\n(This is just a demo - no data is saved)');
-    }
-    
-    // Smooth scrolling
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-      anchor.addEventListener('click', function (e) {
-        e.preventDefault();
-        const target = document.querySelector(this.getAttribute('href'));
-        if (target) {
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, { threshold: 0.5 });
+    counters.forEach(c => observer.observe(c));
+
+    /* ── SCROLL REVEAL ── */
+    const revealObs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.style.opacity = '1';
+          e.target.style.transform = 'translateY(0)';
+          revealObs.unobserve(e.target);
         }
       });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.feat, .stat, .testi-card, .hiw-step, .ai-features li').forEach(el => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(24px)';
+      el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+      revealObs.observe(el);
     });
-    // Creator modal behavior:
-    (function() {
+
+    /* ── CREATOR MODAL ── */
+    (function () {
       const modal = document.getElementById('creatorModal');
       const closeBtn = document.getElementById('creatorClose');
-      // Show modal on load
       document.addEventListener('DOMContentLoaded', () => {
-        // display modal (flex center)
         modal.style.display = 'flex';
-        // focus the close button for accessibility
         closeBtn.focus();
       });
-      // Only close when user clicks the X (closeBtn).
-      closeBtn.addEventListener('click', () => {
-        modal.style.display = 'none';
-      });
-      // Prevent closing by clicking overlay: do nothing on overlay click
-      modal.addEventListener('click', (e) => {
-        // If user clicks directly on modal background (the modal element),
-        // do nothing — intentionally require pressing the X.
-        if (e.target === modal) {
-          e.stopPropagation();
-        }
-      });
-      // Prevent closing with Escape key — intentionally require pressing the X.
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && modal.style.display === 'flex') {
-          // swallow the event; do not close modal
-          e.preventDefault();
-          e.stopPropagation();
-        }
+      closeBtn.addEventListener('click', () => { modal.style.display = 'none'; });
+      modal.addEventListener('click', e => { if (e.target === modal) e.stopPropagation(); });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && modal.style.display === 'flex') e.preventDefault();
       });
     })();
   </script>
 </body>
-</html> remove pricinadd something new and also this project created modify everty  desing and all
+</html>
